@@ -1,6 +1,6 @@
 {
-  "port": 80,
-  "netInterface": "eth0",
+  "port": 3333,
+  "netInterface": "wlan0",
   "aptCheck": 3600000,
   "systemCheck": 1000
 }

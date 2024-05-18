@@ -6,7 +6,7 @@ const http = require("http"),
   exec = require("child_process").exec;
 //format is used for uptime secs to days-hous-min
 const format = (sec) => {
-  var days = Math.floor(sec / 86400),
+  let days = Math.floor(sec / 86400),
     hours = Math.floor((sec % 86400) / 3600),
     minutes = Math.floor(((sec % 86400) % 3600) / 60),
     result = "";
