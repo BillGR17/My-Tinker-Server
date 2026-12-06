@@ -1,0 +1,18 @@
+# Build artifacts
+build/
+cmake-build-*/
+server
+
+# Trash
+*.o
+*.so
+*.a
+*.log
+core
+core.*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
