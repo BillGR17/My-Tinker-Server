@@ -11,6 +11,8 @@
 #include <string>
 #include <sys/sysinfo.h>
 #include <vector>
+#include <stdexcept>
+#include <sys/wait.h>
 
 namespace stats {
 double getTemperature();

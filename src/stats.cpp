@@ -61,11 +61,10 @@ std::string getMemoryInfo() {
 
 std::string getUpdates() {
   std::ostringstream oss;
-  // this hangs to do the update and then get the list... maybe i should change it :/ or use async
-  std::unique_ptr<FILE, decltype(&pclose)> pipe(popen("apt update >/dev/null 2>&1 && apt list --upgradable 2>/dev/null | grep -v Listing", "r"),
-                                                pclose);
+  std::unique_ptr<FILE, decltype(&pclose)> pipe(
+      popen("apt update >/dev/null 2>&1 || exit 100; apt list --upgradable 2>/dev/null | grep -v Listing", "r"), pclose);
   if (!pipe)
-    return "Error checking updates";
+    throw std::runtime_error("popen failed");
 
   char buf[512];
   bool first = true;
@@ -78,6 +77,11 @@ std::string getUpdates() {
     oss << line;
     first = false;
   }
+
+  int status = pclose(pipe.release());
+  if (!WIFEXITED(status) || WEXITSTATUS(status) == 100)
+    throw std::runtime_error("apt update failed (not root? no network?)");
+
   return first ? "No updates" : oss.str();
 }
 
