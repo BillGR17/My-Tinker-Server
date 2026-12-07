@@ -1,6 +1,7 @@
 #include <crow.h>
 #include "stats.hpp"
 #include "stats_manager.hpp"
+
 int main() {
   crow::SimpleApp app;
   CROW_ROUTE(app, "/")
@@ -52,18 +53,18 @@ int main() {
           }
           status.appendChild(table);
         };
-        //this function collects all the data and calls place_data function on success
-        const request_data = () => {
-          let xhttp = new XMLHttpRequest();
-          xhttp.onreadystatechange = function() {
-            if (this.readyState === 4 && this.status === 200) {
-              place_data(JSON.parse(this.response));
-            }
-          };
-          xhttp.open("GET", "/json", true);
-          xhttp.send();
+        //collects all the data, shows it, then schedules the next poll
+        //(waiting for the reply first means requests can never pile up on a slow server)
+        const request_data = async () => {
+          try {
+            const r = await fetch("/json");
+            if (r.ok) place_data(await r.json());
+          } catch (e) {
+            // server unreachable, just try again on the next tick
+          }
+          setTimeout(request_data, 1000);
         };
-        setInterval(request_data, 1000);
+        request_data();
       </script>
     </body>
   </html>
